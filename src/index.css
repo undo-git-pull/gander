@@ -133,9 +133,14 @@
   }
   input,
   textarea,
-  .cm-content {
+  .cm-content,
+  .selectable {
     user-select: text;
     -webkit-user-select: text;
+  }
+  /* Messages people copy into bug reports or chats: errors, warnings. */
+  .selectable {
+    cursor: text;
   }
 }
 

@@ -104,7 +104,7 @@ function Muted({ children }: { children: React.ReactNode }) {
 function ErrorView({ tabId, code, message }: { tabId: string; code: string | null; message: string }) {
   return (
     <div className="h-full overflow-auto p-2">
-      <pre className="font-mono text-[var(--fs-sm)] whitespace-pre-wrap text-destructive">{message}</pre>
+      <pre className="selectable font-mono text-[var(--fs-sm)] whitespace-pre-wrap text-destructive">{message}</pre>
       {code === "too_many_rows" && (
         <button className="mt-2 rounded-sm border px-2 py-0.5 hover:bg-accent" onClick={() => void api.rerun(tabId, true)}>
           Run anyway

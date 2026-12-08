@@ -112,7 +112,7 @@ function StatsBody({ tabId }: { tabId: string }) {
   const muted = (m: string) => <div className="p-2 text-muted-foreground">{m}</div>;
   if (!tab.has_result) return muted("Run a query to see column stats.");
   if (tab.stats_status === "running" && !stats?.data) return muted("Running SUMMARIZE...");
-  if (tab.stats_error) return <div className="p-2 font-mono text-[var(--fs-sm)] text-muted-foreground">{tab.stats_error}</div>;
+  if (tab.stats_error) return <div className="selectable p-2 font-mono text-[var(--fs-sm)] text-muted-foreground">{tab.stats_error}</div>;
   if (!stats?.data) return muted("...");
 
   const { columns, rows } = stats.data;
@@ -225,7 +225,7 @@ function HistogramView({ tabId, runKey, column, type }: { tabId: string; runKey:
         <Loader2 className="spin size-3" /> Computing histogram...
       </div>,
     );
-  if (state.status === "error") return box(<div className="text-muted-foreground">{state.error}</div>);
+  if (state.status === "error") return box(<div className="selectable text-muted-foreground">{state.error}</div>);
 
   const { kind, result } = state.data;
   const rows = result.rows;

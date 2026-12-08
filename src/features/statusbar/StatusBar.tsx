@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
-import { fmtInt, fmtMs } from "@/lib/format";
+import { copyText, fmtInt, fmtMs } from "@/lib/format";
+import { forwardRef, useEffect, useState } from "react";
 import { useStore } from "@/store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -41,21 +42,33 @@ export function StatusBar() {
       <button className="hover:text-foreground" onClick={() => useStore.getState().setPalette(true)} title="Open the command palette">
         Cmd+K commands
       </button>
-      {sourceError && <span className="truncate text-destructive" title={sourceError}>source: {sourceError}</span>}
+      {sourceError && (
+        <CopyButton text={sourceError} className="text-destructive" title={`${sourceError}\n\nClick to copy.`}>
+          source: {sourceError}
+        </CopyButton>
+      )}
       {sourceWarnings.length > 0 && (
-        <span className="text-[var(--warning)]" title={sourceWarnings.join("\n")}>
+        <CopyButton text={sourceWarnings.join("\n")} className="shrink-0 text-[var(--warning)]" title={`${sourceWarnings.join("\n")}\n\nClick to copy.`}>
           {sourceWarnings.length} warning{sourceWarnings.length > 1 ? "s" : ""}
-        </span>
+        </CopyButton>
       )}
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className={cn("max-w-[40vw] truncate", errors.length > 0 && "text-destructive")}>
-            {errors.length > 0 ? `cfg: ${errors[0].file.split("/").pop()}${errors[0].line ? `:${errors[0].line}` : ""} ${errors[0].message}` : "cfg ok"}
-          </span>
+          {errors.length > 0 ? (
+            <CopyButton
+              text={errors.map((e) => `${e.file}${e.line ? `:${e.line}` : ""}: ${e.message}`).join("\n")}
+              className="max-w-[40vw] text-destructive"
+            >
+              cfg: {errors[0].file.split("/").pop()}
+              {errors[0].line ? `:${errors[0].line}` : ""} {errors[0].message}
+            </CopyButton>
+          ) : (
+            <span className="max-w-[40vw] truncate">cfg ok</span>
+          )}
         </TooltipTrigger>
         <TooltipContent side="top" className="max-w-[640px] font-mono text-xs whitespace-pre-wrap">
           {errors.length > 0
-            ? errors.map((e) => `${e.file}${e.line ? `:${e.line}` : ""}: ${e.message}`).join("\n") + "\nThe last good config stays active."
+            ? errors.map((e) => `${e.file}${e.line ? `:${e.line}` : ""}: ${e.message}`).join("\n") + "\nThe last good config stays active. Click to copy."
             : configFile}
           {serverIgnored && "\nThe workspace config's [server] table is ignored; server settings are read only from the global config."}
         </TooltipContent>
@@ -65,3 +78,30 @@ export function StatusBar() {
     </div>
   );
 }
+
+/** Status bar text that copies its full message on click; the bar truncates long errors. */
+const CopyButton = forwardRef<HTMLButtonElement, React.ComponentProps<"button"> & { text: string }>(function CopyButton(
+  { text, className, children, onClick, ...rest },
+  ref,
+) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1200);
+    return () => clearTimeout(t);
+  }, [copied]);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={cn("truncate text-left underline-offset-2 hover:underline", className)}
+      onClick={(e) => {
+        onClick?.(e);
+        void copyText(text).then(() => setCopied(true));
+      }}
+      {...rest}
+    >
+      {copied ? "copied" : children}
+    </button>
+  );
+});

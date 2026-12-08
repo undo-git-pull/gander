@@ -102,7 +102,7 @@ export function Sidebar() {
         </div>
       )}
       <div ref={listRef} className="min-h-0 flex-1 overflow-auto py-0.5 font-mono text-[var(--fs-sm)]">
-        {catalogError && <div className="px-2 py-1 text-destructive">{catalogError}</div>}
+        {catalogError && <div className="selectable px-2 py-1 text-destructive">{catalogError}</div>}
         {q.trim() ? (
           results.length === 0 ? (
             <div className="px-2 py-1 text-muted-foreground">No matches</div>

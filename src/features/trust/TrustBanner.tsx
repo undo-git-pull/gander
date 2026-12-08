@@ -67,8 +67,8 @@ export function TrustBanner() {
             Its connections can run any SQL when opened, including reading and writing files on this machine. Trust it only if you wrote it or know where it
             came from. Any later edit to the file needs approval again. Server settings in a workspace config are always ignored.
           </p>
-          <pre className="max-h-[50vh] overflow-auto rounded-md border bg-muted p-2 font-mono text-xs whitespace-pre-wrap">{reviewed?.text}</pre>
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          <pre className="selectable max-h-[50vh] overflow-auto rounded-md border bg-muted p-2 font-mono text-xs whitespace-pre-wrap">{reviewed?.text}</pre>
+          {error && <p className="selectable text-xs text-destructive">{error}</p>}
           <DialogFooter>
             <Button size="sm" variant="outline" onClick={() => setReviewed(null)}>
               Cancel

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Check, ChevronDown, Command, Database, FileText, FolderOpen, HardDrive, Monitor, Moon, PanelLeft, Play, Square, Sun } from "lucide-react";
 import { api, type SourceSpec } from "@/lib/api";
+import { copyText } from "@/lib/format";
 import { useStore } from "@/store";
 import {
   DropdownMenu,
@@ -159,6 +160,7 @@ export function Toolbar() {
         <Tooltip>
           <TooltipTrigger asChild>
             <span
+              onClick={() => apiStatus?.error && void copyText(apiStatus.error)}
               className={cn(
                 "inline-flex h-[18px] items-center gap-1 rounded-sm border px-1 font-mono text-[var(--fs-sm)]",
                 apiStatus?.running ? "text-foreground" : "text-muted-foreground",
@@ -170,7 +172,7 @@ export function Toolbar() {
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="max-w-80 text-xs">
-            {apiStatus?.error ?? (apiStatus?.running ? `Agent API on 127.0.0.1:${apiStatus.port}${apiStatus.auth_required ? ", API key required" : ""}` : "Agent API disabled in config")}
+            {apiStatus?.error ? `${apiStatus.error} Click to copy.` : (apiStatus?.running ? `Agent API on 127.0.0.1:${apiStatus.port}${apiStatus.auth_required ? ", API key required" : ""}` : "Agent API disabled in config")}
           </TooltipContent>
         </Tooltip>
         <ThemeMenu />
