@@ -29,6 +29,8 @@ pnpm typecheck
 
 ## Release
 
+The tag and version steps for a GitHub release are in [`release.md`](release.md).
+
 ### Build
 
 Run the test suite first (see "Test" above), then:
