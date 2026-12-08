@@ -77,8 +77,18 @@ pub fn tabs_file(workspace: Option<&Path>) -> PathBuf {
     state_dir().join("workspaces").join(key).join("tabs.json")
 }
 
+/// True for DuckDB database strings that name a remote service rather than a
+/// local file, such as MotherDuck's `md:my_db`.
+pub fn is_remote(path: &str) -> bool {
+    path.starts_with("md:") || path.starts_with("motherduck:")
+}
+
 /// Expand a leading `~` and resolve relative paths against `base`.
+/// Remote database strings (see [`is_remote`]) are returned unchanged.
 pub fn expand(path: &str, base: Option<&Path>) -> PathBuf {
+    if is_remote(path) {
+        return PathBuf::from(path);
+    }
     let p = if path == "~" {
         home()
     } else if let Some(rest) = path.strip_prefix("~/") {
@@ -139,4 +149,24 @@ pub fn write_private(path: &Path, contents: &[u8]) -> std::io::Result<()> {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn expand_keeps_remote_database_strings() {
+        let ws = Path::new("/ws");
+        assert_eq!(expand("md:my_db", Some(ws)), PathBuf::from("md:my_db"));
+        assert_eq!(expand("md:", Some(ws)), PathBuf::from("md:"));
+        assert_eq!(
+            expand("motherduck:db", Some(ws)),
+            PathBuf::from("motherduck:db")
+        );
+        assert_eq!(
+            expand("data.duckdb", Some(ws)),
+            PathBuf::from("/ws/data.duckdb")
+        );
+    }
 }

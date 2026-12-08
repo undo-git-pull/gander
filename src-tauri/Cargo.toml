@@ -43,6 +43,13 @@ sha2 = "0.10"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+# Dev builds compile DuckDB with DEBUG, which turns on allocator checks that
+# downloaded extensions (built in release mode, e.g. motherduck) fail, aborting
+# the app. Build DuckDB itself without debug info so it defines NDEBUG instead.
+[profile.dev.package.libduckdb-sys]
+debug = false
+opt-level = 3
+
 [profile.release]
 codegen-units = 1
 lto = true

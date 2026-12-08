@@ -70,6 +70,24 @@ Edit `config.toml` directly. Unknown keys are errors. After editing, run `status
 
 Connections added to a workspace config (`<workspace>/.gander/config.toml`) stay off until the user approves the file in Gander's window, and every edit needs approval again. Tell the user to click Review in the banner; you cannot approve it. Server settings belong in the global config; a workspace `[server]` table is ignored.
 
+Adding a connection or `default_connection` does not switch the open source. Changing `default_connection` only takes effect at the next launch. For a source to change now, the user has to pick it in the toolbar's source menu. `status` shows the open source; `Files only` means no connection is open.
+
+### MotherDuck
+
+A MotherDuck connection goes in the global config, with the token inside the `md:` string:
+
+```toml
+[[connections]]
+name = "md"
+path = "md:?motherduck_token=<token>"
+```
+
+`md:` attaches every database the account can reach, including the shared `sample_data` (for example `sample_data.hn.hacker_news`, `sample_data.nyc.taxi`). `md:<name>` opens one database. `md:` strings also work as an `attach` path. Run `catalog` after the user opens the connection instead of guessing table names.
+
+The token is a secret. Never print it, echo it into the editor, or write it to a workspace config; mask it when showing the config. Do not move it into `init_sql` as `SET motherduck_token`, because `init_sql` runs after the database is opened and attached. `MOTHERDUCK_TOKEN` in the environment only reaches Gander when it was started from a shell.
+
+If a dev build aborts with `allocation_count >= size` from DuckDB's `allocator.cpp` right after opening MotherDuck, the `[profile.dev.package.libduckdb-sys]` override in `src-tauri/Cargo.toml` is missing. That override compiles DuckDB without debug checks, which the prebuilt motherduck extension fails. If the crash happens at startup because `default_connection` points at MotherDuck, remove that line so the app can start, then fix the build.
+
 `query.sql` in the workspace `.gander/` directory always holds the active tab's text. Writing to it replaces the editor text, the same as `query set`.
 
 ## Errors

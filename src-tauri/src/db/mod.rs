@@ -44,6 +44,13 @@ pub struct OpenedSource {
 
 fn open_path(path: &Path, read_only: bool) -> duckdb::Result<Connection> {
     let mut cfg = duckdb::Config::default();
+    if paths::is_remote(&path.to_string_lossy()) {
+        // Opening `md:` needs the motherduck extension before any config
+        // `extensions` run, and the bundled build does not autoload by default.
+        cfg = cfg
+            .enable_autoload_extension(true)?
+            .with("autoinstall_known_extensions", "true")?;
+    }
     if read_only {
         cfg = cfg.access_mode(AccessMode::ReadOnly)?;
     }
@@ -105,6 +112,19 @@ pub fn open_source(
     }
 }
 
+/// Whether anything besides the default in-memory database is attached,
+/// whether by `attach`, `init_sql` or an extension such as motherduck.
+fn has_user_databases(conn: &Connection) -> bool {
+    conn.query_row(
+        "SELECT count(*) FROM duckdb_databases() \
+         WHERE NOT internal AND database_name <> 'memory'",
+        [],
+        |r| r.get::<_, i64>(0),
+    )
+    .map(|n| n > 0)
+    .unwrap_or(false)
+}
+
 fn open_configured(
     cc: &ConnectionConfig,
     workspace: Option<&Path>,
@@ -145,6 +165,7 @@ fn open_configured(
             warnings.push(format!("init_sql \"{s}\": {e}"));
         }
     }
+    let has_catalog = !memory || has_user_databases(&conn);
     Ok(OpenedSource {
         info: SourceInfo {
             spec: SourceSpec::Configured {
@@ -153,7 +174,7 @@ fn open_configured(
             label: cc.name.clone(),
             path: resolved.as_ref().map(|p| p.display().to_string()),
             read_only: cc.read_only,
-            has_catalog: !memory || !cc.attach.is_empty(),
+            has_catalog,
             warnings,
         },
         conn,
@@ -616,6 +637,32 @@ pub fn catalog(conn: &Connection) -> Result<Vec<CatalogTable>, QueryError> {
 mod tests {
     use super::*;
     use wrap::SortDir;
+
+    fn memory_connection(
+        attach: Vec<crate::config::AttachConfig>,
+        init_sql: Vec<String>,
+    ) -> ConnectionConfig {
+        ConnectionConfig {
+            name: "m".into(),
+            path: ":memory:".into(),
+            read_only: false,
+            extensions: vec![],
+            init_sql,
+            attach,
+        }
+    }
+
+    #[test]
+    fn has_catalog_reflects_attached_databases() {
+        let bare = open_configured(&memory_connection(vec![], vec![]), None).unwrap();
+        assert!(!bare.info.has_catalog);
+
+        let only_set = memory_connection(vec![], vec!["SET threads = 1".into()]);
+        assert!(!open_configured(&only_set, None).unwrap().info.has_catalog);
+
+        let via_sql = memory_connection(vec![], vec!["ATTACH ':memory:' AS extra".into()]);
+        assert!(open_configured(&via_sql, None).unwrap().info.has_catalog);
+    }
 
     fn mem() -> Connection {
         let c = Connection::open_in_memory().unwrap();

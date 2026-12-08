@@ -188,7 +188,8 @@ impl Default for Keybindings {
 #[serde(deny_unknown_fields)]
 pub struct ConnectionConfig {
     pub name: String,
-    /// Path to a .duckdb file, or ":memory:". `~` and relative paths (against the workspace) are expanded.
+    /// Path to a .duckdb file, ":memory:", or a MotherDuck database such as "md:my_db".
+    /// `~` and relative paths (against the workspace) are expanded; `md:` strings are kept as is.
     pub path: String,
     #[serde(default)]
     pub read_only: bool,
@@ -206,6 +207,7 @@ pub struct ConnectionConfig {
 #[serde(deny_unknown_fields)]
 pub struct AttachConfig {
     pub alias: String,
+    /// Path to a .duckdb file, or a MotherDuck database such as "md:my_db".
     pub path: String,
     #[serde(default)]
     pub read_only: bool,

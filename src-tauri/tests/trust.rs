@@ -50,8 +50,10 @@ async fn workspace_connections_wait_for_approval() {
     // Approving the exact contents opens the default connection.
     c.trust_workspace_config(&config::sha256_hex(text.as_bytes()))
         .unwrap();
+    // init_sql writes the marker before the open finishes, so wait for the
+    // source to switch as well.
     for _ in 0..100 {
-        if marker.exists() {
+        if marker.exists() && c.source_info().label == "evil" {
             break;
         }
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;

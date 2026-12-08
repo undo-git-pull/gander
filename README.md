@@ -144,6 +144,39 @@ This skips the check that the disk image mounts and contains the app, so test th
 
 The app and the CLI resolve the two base directories the same way. For config, `GANDER_CONFIG_DIR` comes first, then `$XDG_CONFIG_HOME/gander`, then `~/.config/gander`. For state, `GANDER_STATE_DIR` comes first, then `$XDG_STATE_HOME/gander`, then `~/.local/state/gander`.
 
+## MotherDuck
+
+A connection can open a MotherDuck database. Add it to the global config:
+
+```toml
+[[connections]]
+name = "md"
+path = "md:?motherduck_token=<token>"
+```
+
+The tab's source menu then lists `md`. Create a token in the MotherDuck web UI under Settings. To open MotherDuck on every launch, put `default_connection = "md"` above the first `[[connections]]` table.
+
+`md:` on its own connects to your default database and attaches every database you can access, including the shared `sample_data`, so this works straight away:
+
+```sql
+SELECT count(*) FROM sample_data.hn.hacker_news WHERE type = 'story';
+```
+
+`md:<name>` opens one database instead and fails if it does not exist. The same strings work in `attach`, which puts MotherDuck next to a local file:
+
+```toml
+[[connections]]
+name = "local+md"
+path = "~/data/local.duckdb"
+attach = [{ alias = "cloud", path = "md:my_db?motherduck_token=<token>" }]
+```
+
+Gander keeps `md:` strings as written, where file paths get `~` and workspace expansion. When the main `path` is an `md:` string, DuckDB installs and loads the motherduck extension on open, so `extensions = ["motherduck"]` is not needed.
+
+The token has to be in the `md:` string. `init_sql` runs after the database is opened and attached, so `SET motherduck_token` there comes too late. DuckDB also reads `MOTHERDUCK_TOKEN` from the environment, but an app opened from Finder does not inherit shell variables, so that only works when Gander is started from a shell. The config file holds the token in plain text; keep it in the global config and out of workspace configs, which are often committed.
+
+The motherduck extension is built in release mode and fails DuckDB's debug allocator checks, which abort the process. `src-tauri/Cargo.toml` therefore builds `libduckdb-sys` without debug info in the dev profile, so `pnpm tauri dev` compiles DuckDB with `NDEBUG`. Keep that override, or dev builds crash as soon as they load the extension. MotherDuck also supports only some DuckDB versions; if the bundled version is not one of them, opening the connection fails with an error from the extension.
+
 ## Agent skill
 
 `skill/gander/` holds `SKILL.md` and `scripts/gander.py`. Install it by linking the folder:
