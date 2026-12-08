@@ -6,6 +6,19 @@ A compact DuckDB data viewer built with Tauri v2, React and shadcn/ui. Type SQL 
 
 ![Gander showing a query on a DuckDB table, with the schema tree, column stats, results grid and a JSON cell viewer](assets/screenshot1.png)
 
+## Install
+
+Download the latest build from the [releases page](https://github.com/undo-git-pull/gander/releases) and copy Gander to Applications.
+
+The app is ad hoc signed and not notarized, so macOS blocks the first launch of a downloaded copy with "Apple could not verify 'Gander' is free of malware". To open it, use either of these:
+
+- Click Done, open System Settings > Privacy & Security, scroll down to the message about Gander, click Open Anyway and enter your password. On macOS 15 and later, right click and Open no longer skips this check.
+- Run this once after copying Gander to Applications:
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/Gander.app
+  ```
+
 ## Develop
 
 You need Rust 1.85 or later (the crate uses the 2024 edition), Node with pnpm, and Python 3 for the CLI.
