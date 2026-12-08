@@ -38,14 +38,18 @@ interface State {
   catalog: CatalogTable[] | null;
   catalogError: string | null;
   paletteOpen: boolean;
+  /** "sources" limits the palette to connections and database files. */
+  paletteMode: PaletteMode;
   detailPinned: boolean;
   /** Column to scroll to and highlight in the main grid, per tab. */
   jump: { tab: string; column: string; nonce: number } | null;
-  setPalette: (open: boolean) => void;
+  setPalette: (open: boolean, mode?: PaletteMode) => void;
   setDetailPinned: (open: boolean) => void;
   jumpTo: (tab: string, column: string) => void;
   refreshCatalog: () => Promise<void>;
 }
+
+export type PaletteMode = "all" | "sources";
 
 export const useStore = create<State>((set) => ({
   ready: false,
@@ -68,9 +72,10 @@ export const useStore = create<State>((set) => ({
   catalog: null,
   catalogError: null,
   paletteOpen: false,
+  paletteMode: "all",
   detailPinned: false,
   jump: null,
-  setPalette: (open) => set({ paletteOpen: open }),
+  setPalette: (open, mode = "all") => set(open ? { paletteOpen: true, paletteMode: mode } : { paletteOpen: false }),
   setDetailPinned: (open) => set({ detailPinned: open }),
   jumpTo: (tab, column) => set({ jump: { tab, column, nonce: Date.now() } }),
   refreshCatalog: async () => {

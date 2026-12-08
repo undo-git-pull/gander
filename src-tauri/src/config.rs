@@ -172,6 +172,8 @@ pub struct Keybindings {
     pub run: String,
     pub run_statement: String,
     pub palette: String,
+    /// Opens the command palette showing only connections and database files.
+    pub sources: String,
 }
 
 impl Default for Keybindings {
@@ -180,6 +182,7 @@ impl Default for Keybindings {
             run: "Mod-Enter".into(),
             run_statement: "Shift-Mod-Enter".into(),
             palette: "Mod-k".into(),
+            sources: "Shift-Mod-o".into(),
         }
     }
 }

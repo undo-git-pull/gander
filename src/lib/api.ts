@@ -98,7 +98,7 @@ export interface Config {
   };
   editor: { vim: boolean; tab_size: number };
   query: { limit: number; timeout_ms: number };
-  keybindings: { run: string; run_statement: string; palette: string };
+  keybindings: { run: string; run_statement: string; palette: string; sources: string };
   connections: { name: string; path: string }[];
 }
 

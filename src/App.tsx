@@ -65,7 +65,12 @@ function useGlobalKeys() {
       const mod = e.metaKey || e.ctrlKey;
       if (matches(e, s.config?.keybindings.palette ?? "Mod-k")) {
         e.preventDefault();
-        s.setPalette(!s.paletteOpen);
+        s.setPalette(!(s.paletteOpen && s.paletteMode === "all"));
+        return;
+      }
+      if (matches(e, s.config?.keybindings.sources ?? "Shift-Mod-o")) {
+        e.preventDefault();
+        s.setPalette(!(s.paletteOpen && s.paletteMode === "sources"), "sources");
         return;
       }
       if (!mod) return;

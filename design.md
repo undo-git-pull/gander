@@ -243,6 +243,7 @@ attach = [{ alias = "raw", path = "~/data/raw.duckdb", read_only = true }]
 run = "Mod-Enter"
 run_statement = "Shift-Mod-Enter"
 palette = "Mod-k"
+sources = "Shift-Mod-o"            # palette limited to connections and database files
 ```
 
 ### Workspace trust

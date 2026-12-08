@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, keyLabel } from "@/lib/utils";
 import { setThemePref, THEME_LABEL, useThemePref, type ThemePref } from "@/lib/theme";
 import { toggleSidebar } from "@/lib/sidebar";
 
@@ -60,6 +60,7 @@ export function Toolbar() {
   const tab = useStore((s) => s.tabs[s.active]);
   const apiStatus = useStore((s) => s.apiStatus);
   const setPalette = useStore((s) => s.setPalette);
+  const sourcesKey = useStore((s) => s.config?.keybindings.sources ?? "Shift-Mod-o");
   const running = tab?.status === "running";
 
   const [limitText, setLimitText] = useState("");
@@ -84,7 +85,7 @@ export function Toolbar() {
         <DropdownMenuTrigger asChild>
           <button
             className={cn("inline-flex h-[22px] max-w-72 items-center gap-1 rounded-sm border px-1.5 hover:bg-accent", sourceError && "border-destructive")}
-            title={sourceError ?? source?.path ?? "Files only (in-memory DuckDB)"}
+            title={`${sourceError ?? source?.path ?? "Files only (in-memory DuckDB)"}\nSwitch database: ${keyLabel(sourcesKey)}`}
           >
             <SrcIcon className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="truncate">{source?.label ?? "..."}</span>
